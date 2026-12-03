@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weimar-Pass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: erwachsen, ruhig, mit spielerischem Kern – Oberstufe, Klasse 13
+   IDEA: ein Reisepass mit Stempeln, den man auf der Fahrt füllt
+   PICTURE: das Stempelfeld des Passes, große farbige Stempel je Modul
+   COLOUR+TYPE: Weiß, Tinte, Stempelblau, Bauhaus-Gelb und -Rot; Archivo + Source Serif 4
+   LAYOUT: eine Spalte wie ein Heft; Buchenwald und Rückfahrt grau und still */
+:root{color-scheme:light dark;--bg:light-dark(#fdfdfb,#121317);--card:light-dark(#ffffff,#1b1d22);--ink:light-dark(#17181c,#ecebe6);--mut:light-dark(#5d6068,#a3a6ad);--line:light-dark(#e3e1dc,#2d3038);--acc:light-dark(#2643c4,#9aabff);--sun:#f2c230;--red:light-dark(#d23a2c,#ff7a6b);--ok:light-dark(#1d7a4a,#6fd39c);--q:light-dark(#4b4e55,#b9bcc3);--gold:light-dark(#b07d00,#f2c230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip}
+h1,h2,h3,button,.lbl{font-family:Archivo,system-ui,sans-serif}
+h1{font-size:clamp(34px,7vw,50px);line-height:1.05;margin:0;text-wrap:balance;font-weight:800;letter-spacing:-.01em}
+h2{font-size:28px;line-height:1.15;margin:0 0 6px;text-wrap:balance}h3{font-size:19px;margin:0 0 4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font-size:16px;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:10px 18px;cursor:pointer;background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.opt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 8px}
+.sub{color:var(--mut);margin:8px 0 0;font-size:16px}
+.pass{margin:22px 0 6px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px 16px 14px}
+.pass .lbl{font-size:14px;color:var(--mut);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.st{aspect-ratio:1;display:grid;place-items:center}
+.st svg{width:100%;height:100%;overflow:visible}
+@media(max-width:420px){.stamps{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}}
+</style>
+<header class="wrap">
+  <h1>Weimar. Stadt der Gegensätze</h1>
+  <p class="sub">Dein Pass für die Fahrt am 11. und 12. Februar 2027 – Klassik, Bauhaus, Republik, Diktatur. Sammle Stempel auf der Hinfahrt; zwei Kapitel öffnen sich erst unterwegs mit einem Codewort.</p>
+  <div class="pass" aria-label="Stempelfeld">
+    <div class="lbl"><span>Weimar-Pass</span><span id="count">0 von 6 Stempeln</span></div>
+    <div class="stamps" id="stamps"></div>
+  </div>
+</header>
+
+<style>
+.course{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.chip{background:transparent;color:var(--ink);border:1.5px solid var(--line);min-height:44px;padding:8px 14px;border-radius:99px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.mods{display:grid;gap:10px;margin:18px 0 40px}
+.mod{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;min-height:72px;font-weight:500}
+.mod b{display:block;font-size:17px}.mod small{display:block;color:var(--mut);font:15px/1.4 "Source Serif 4",Georgia,serif}
+.mod .dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.mod.rec{border-color:var(--acc)}.mod .tag{font-size:13px;color:var(--acc);font-weight:700}
+.mod.quiet .dot{background:var(--q)}
+.sec{font-size:14px;color:var(--mut);margin:18px 0 -2px;font-family:Archivo,sans-serif;font-weight:700}
+</style>
+<main class="wrap" id="home">
+  <p class="sec">Mein Kurs</p>
+  <div class="course" id="course"></div>
+  <div class="mods" id="mods"></div>
+</main>
+
+<style>
+#view{display:none;padding-bottom:60px}
+.back{margin:22px 0 16px}
+.intro{color:var(--mut);margin:0 0 18px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:18px}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);margin:8px 0;font:16px/1.4 "Source Serif 4",Georgia,serif;font-weight:400;border-radius:10px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.expl{margin:12px 0 0;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--acc) 8%,transparent);font-size:16px}
+.prog{font:600 14px Archivo,sans-serif;color:var(--mut);margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.placed{list-style:none;padding:0;margin:0 0 14px}
+.placed li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
+.placed .y{font:800 17px Archivo,sans-serif;color:var(--acc)}
+.placed small{display:block;color:var(--mut);font-size:15px}
+.pool .opt{animation:none}.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.done{text-align:center;padding:10px 0}.done svg{width:150px;height:150px}
+input,textarea{width:100%;font:16px/1.5 "Source Serif 4",Georgia,serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px}
+textarea{min-height:96px;resize:vertical}
+.err{color:var(--red);font:600 15px Archivo,sans-serif;min-height:1.4em;margin-top:8px}
+.quiet h2,.quiet h3{color:var(--q)}
+.card{border-top:1px solid var(--line);padding:18px 0}
+.card p{margin:6px 0}
+.think{border-left:3px solid var(--q);padding:4px 0 4px 12px;margin:10px 0;font-style:italic}
+.note{font-size:14px;color:var(--mut);margin-top:6px}
+.bar{height:4px;background:var(--line);border-radius:4px;margin:-6px 0 14px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.kick{font:700 13px Archivo,sans-serif;color:var(--acc);margin-bottom:6px}
+.qt{margin:4px 0 0;padding:4px 0 4px 18px;border-left:4px solid var(--sun)}
+.qt blockquote{margin:0;font-size:clamp(20px,4.6vw,24px);line-height:1.4;font-style:italic}
+.qt figcaption{margin-top:10px;font:600 14px Archivo,sans-serif;color:var(--mut)}
+.big{font-size:19px;line-height:1.45;margin:4px 0 8px}
+.keep{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.keep p{border-left:3px solid var(--acc);padding-left:12px}
+</style>
+<section class="wrap" id="view" aria-live="polite"></section>
+
+<script>
+{
+const LOCKED = {bw:"ZqzwqoSbwGLmhzrs4CYr4A==.dBH/blgQxIsiowrK.tUerUcC9JpT8s/nRGwteO4l9GXaSp2PqWWaMYxyO77B+yc0pL2PB13ht+YUPMmHxxXrictAwi0Zopaq7Yh1cNFY9IsxpVdRfMWP45979YdOmacW2ecaJe4xUM8wCNtm2go8Pb5G/ShoQLSwQsPtHqqhNxilds5PGRtj1sPG9M3LAX8BwJXTTsO3sg2B8J4DJ1JTTs625bh843jRYG/wc8iuMT5KzFAcVNH6K9pFmrdk2YL17GavCHT4cgLElruFqucxPyaJ49c6b22GuPiSBtdswsFpSEi4W85b12AA6/pQWhNV8yW1MUzYfmwZFdXh3Q1XG2+PIfY+cvtvVPtdMaYnDmKdVRIZmdozYvvzql6P7Ks+6ZKZzCz0qXmA/EucW2d/RjjjfKMBi5XtOmbCz74ocDdQp8YThEwRtH15WBEXVe5lwcEtsuGrMMJO9NW6CYAS8EPMc+NMPQYDPesCplrw3fM8rqq0usIHl1qIXyANf6wVjDfV+dEKaEtM0jrS/ufChOkfg+K/azOMZtbnQMjV9AG5HZCw3LqqlffoulKEwSz2glic4TA/4voSZyuQfJAlCtGB/s7Q8uKF4NjkpHsJVpVQhnh6ZwEj/WzB6s1BqxYrJtXTOiaqKo2K1djNHd8CufHcoyT/WBQPuJd4AKUA6JlUGZac3K3PkAvbnoiYGa/bGDM75i88ZMUh9nDx/HdGtC2kkhsTHL9YJrTAuk5VqnTCsNUrpooQjd3qfOqWc1dU195FgVM1nm+coG9Fo24dd6QwlfROqc4fXgYelJIpj1oQgLyRcwB7OrTi57pP6Xjre0Qip+rCg1pemfMV7gcxQFhcHNxd3JOjgJ8t2W+F8SgJAJESTDoSVyyMlDMku1tcGqlpbUG2bmg7pXu8egIWY8J+cieFjoW1dUJvD4MWEg0Rn+SUkQgU9VWFKtJrASYieqDMZczH36HE/u5YzXakK8KvG1qKaFJz09K8aONqd6lepGZN8djM5dKQexUHKKf7bTHGZ+sJxbM25AP1n4UNUSIsN9r16rr8Mv4Awdeyz66pnV3gMx3jFWuSMJSjde0/0ZpNYQ65/Bl348JoQCnXKe6uZ2MBrFk8W/nZ3WdvRsbG7ZuoGuC3Gl5VXh5BWEXdlG32Kw22HL89CIkzV+QqVE1OPdL+DF+5Ka8TkbubosWisjzAEcSX5+awlIBJOdQCbouJfINsZXQgTLiaSeO2uJDyPoi+kD1c7JX7BtiF6cvJK+ZP+IdeOEU2Z6B6woicYbUzhYJNiLmxZQrH8a7ASzMV86VjodLJMBcPAJ6mxCMJzU9vNNzDzGn6nVtZo2PfIEzDcItsQcCfd6wtQ/2I64TiUVnvHtTrznz5kPlb3q6Z/B1CVqD+h0orVOQx3ch9FN5eQQab6mYWNQMxXgWWFHaQYHKpy0fCQaZoZtDrGdF5GGJIBefWuwvB+QZTDyhBWNeuJj1snt/UVnPbxQjMbj7pHczqffjbeUzhhFg3qyUVkQj6egbIlXsNUI+yRUhQBXdpm1Pe8MdbnjtTPleCcRB9BlLB93KyIzwXV2iI4+t6mbyjzD/JwpSDM1QgdA7A/Qn42FPNlmSNcEQERbU1notqyjneNiTPsxqHTfOA6v5KLVkN2zOAsZdm7w+3E2W8tiR8mv/HOkR6xNgymwAm7c/yCZhtAxUhJKVCAqSytmhLs2AJwjjHMOGnX9xe46UyrTfy/0N7wdqLimBOHwBbxdImokPy0Wt1C93hz658MPyd423ULId1y+B71lmFnmkWmXnV3+K+Y1K18lQoIMchYUh18x6F+RyotuALAIH+5lIQqJCMrCoSNVjf4nSFssR7zCgQoMpwxJoZn1lqAfhk84TiSHAxwkXea6pFHRSCQhFPOuly3q1RmC9umW+dHvV4cAYVuEcsIfTzKSSK2qncpYopKyyezWze5YfUy9DMahdysYwuP1BrrIKHN2vHJaMiUbUhiRHVEKMDs5N1FOhodnHLfG0yWRM3e33wthsCd0g1fzOvqT9+V6VEtGn2oEn5VKCZZJ4g3jbRmJbX9M68pF0NF0UcisGVIMp40CVb06uGWUrE/VqnFrN8avFazkHiqMC5df+eCQyrcN2fQoODpVjtfWGcTNcin8v+79KBs/koJOJtSFw24FRjDsVxD1kKiezBH2otPHunPlN9UR7tzqEAevGgNQjUqm1Q7oKJicb/lAR3PuOUhTg2Mb/ryA10jUY39jRIrsphosNUwrxxxmPcy83x8eCYEevOXy+MCYrQRRIlpzPXIayBNgoTs/dSVFDkt3mY29L3ji1iCgehOYZmH9Yf8u7jFBAZsko85V8z8kP9A2BaGgYVShiHOw6eiZhMYYsAYl0AuKAARBCRjOwXYf3wjXalSdumCweGDEDRdo9hLHT3JQPZmzjJQKVKhFtPmwDkddFy7oMaptHZgVBZjucqJqjh1XQAegU8AH90nXR6Uw8mcRAJ8gEm7FkzjquSy4nruFaEZiT6ejEr0h4Kc/seQQ6re4ImmKEcM6AqzdvpktQTDqKpIw81WCuOjZ2PmguFtK4+o/TlbGmBFDhz5gZ1fvoGh+WNQdLrv/IInVy5Z64b983jac1axGILYHTeI/8DAhQrCR5yX1ofc2To3CzzwEkwVdNfqlm0H4kK6NmhdwbzA0FXzfRkYgcF7BncSo9cB4tnFpVng5sZAym50HPLOrds8JUks3jkLoT3lbLFWb+tK5APBGpB71lvGRtaTnmCuMcBcOA/Z/wS2AKXNvHfs9N5Pm1CqPYIgoA+z4dkn2GeBIanpnqQB44hsKYosNVadiVUsMO59x3JZkXlEQqwwsWe19mo8T/cLUC9m03J2py+gochyr/muUKBEiUad776lIha3nvOKV++ZwJGjTZkBjnJ8luHUz3r8LmFXOLwsSSkRPUQ6fbo3g2BGuwHgxELTzQ12sBQZPocyUbICEl7USCJ8vq9+4qjqaZZemNFTQ1bENy3tMILE1iRoQPH7I5pNPKO1oYR7NtmmsRzEzO3CDkEjm/3IGs5A0T0v+NrzcSX2Lx6Issp8h50K6PIejqb5C//H/rh/q8vjVsG8SGJ5u5UmUA6bYO3aqFaTQ3eNOSpnVHqNa0Z5ANSoUrAcCWthMaxYo2MQlSxoByzvZNxHXc/i34LLG2Q13TnPy/UHRGsQMSOcIoO0lWFPZvEC2ibQnhiKhOFWj5iDJwcN9MRM0XYDhFZDgB1QaMqRxR/qP/jYPYbBByQlCxlt8x12HuxoTynAz6PxjpGTkqvyc+JjzOvcK7a76XuGA8gHa7WREF4QcB4od7IdEQ8RUqn3IWKCyBbHjIfvV9OetE+PW4J/b1Iw0cIhqIxxcblJKzgg3loPAcbaErHbY96ApKh4wV+aEw0j5dgx+ovWwpqmwZtKpy7uUJ833O47Q9T0KyPEbPgOarNIIB6eTFGn8kWXbdRqBYICeQMi6Kt8DsQpWIhFHtQKQyOiJyGD2Q3lBsfu6S3WgB2c3Jm+VvygUZH7HYYhCC7kqc91GHaHTXAAFuNXDG7HmtZe65Epi9FxyIXw+oeT7UuxfwHXExTtRtoePMSbyxSFIWk5rUl+8G6U0g9xxSgC+iNNTiwP2pHbNthhX5NDSFivElZKDxwl/5jHr5ImP+UvF9/sgNRTyqVlkuvBaSNJtzgqg8sC/v3Cpr3XM9704sGoABEndOX3vlw7tbvgBp+WxSShvRSO/Qn7TWmy4d3rFANthwyRWq0wn7dKpreb9X+maUULAWL4A6wHfw+r8xv32M6owlYjMB9ANhnhNANrFWoW1aEWXQHykvfsdKZT2ClzEfTEFuuvP3oV5pjd0L3f0rHyDcXDp/IGJPrlJo44PKm1WtvtB3X1CGCbnEb0KzkKw0qefaAmPKlKXsnf7ck5Uzh/BXsHrl7GV5HJ4/aZrqgDT8NumbgnTt+ruMFxwLFARJYFWwOIP2yhxFSMK9NW0aPjXAZAbp7XbCtPgZhxKYnjyzfg89P2llrkyX8Ue4wH0i9zIxXMFB2XlzAJg0ZflbITsy2LqPdYPtUV43uY8de+xpQHyOmrVvSv+ceYD9c/8jKgC9z83dWbXrjelUuC6Dqfui+IVbJavVVOGbqZqnh+1503IMvcw9I0vl7DWwXrTIi2CArHBjGl8qnH3rbElZKZxyWfWuScC2N0/3HBjd6WXaQR/wr6fIozcCj7vCm6FuaNTxEXdW5v1+W1SvGvu/DFYCxj+tHR1u7r4IjCzDwr7PEjWzQIzp77Hp1RF6kswETWkpIXTtwJHD6X0LOX4bB+4QHExZG2C52e+pzv0GCeZXbc71VnPctS1hQO8lGzgkk6Rt090bbw8qx2GLiZwLFJodvRs8Pe4/orlWC4/dd4q0/Tvs40lBexksID2v0BMF5ad2Z8m4y1jvOyAbZSNx4GZ+axYjwAztRBJbCJQ9K+PrQG8+fCsxy1p6OAMxKCyd9S6PSdUDd1iEKNL1suHX8UzSPdixvjnj/k64B6BhrZ7C2CWHK3hiKIuKEzBU2JxlWI6P1FvfQLo3Q6bNmxirp23QHq5HT7RGYyuC10AtV5XDlH1xTdUrI/XhJ7I6SkBhfbbBA7FLswBwx7NoQ4B8tMwHvM1PZs8phjZDp4XNCqpr3ykYkQxkhIK+wrCqX5W9nmzie6ngKzpHT17KqpyZFfdEI4xK6uTbjXqH9tobjEHOTkB5pnqNMgWl/t6FJMCYEMMSTu1h3AavqV542R7RoxCb4qoDIkKz/WLn0y7766SzjWDikFCT6xWCZ+IGpGMGBeEvlYzzahDKe+lof0tCd6ZtD82Mr5p3MDVS0gA0SlY3xcMYQcnfzc7t3Z/R02KWt511bHZaRvRCL4WI3cXFZenucMQNl8oZPWm4F/C9vHy1M8TirGMQG8epCim0+M6YyfdgcLlV8Ha74YeVIYs+jNURRICpIv6xbK3tiVr3XtihgulJ4ohLi87fkeMduSTfvSuUboumfaY716oh6SjeTg6cGIE9J5b8Mni5mxVZwTKeMUjEe7bTYbn2HmVWIfTQgK8Ewv0zm/8Bvb1AXp8fTAxkNQ+k1Iy02KFLwzCNFqQDQMehBp+rZpqu+PXwzQTB2WTC8O02yajr1ZF95GzGOLV9CYKLXbhoP6dKkeKi0s5zIeppoRlCogyY4aflNgydPvVR09M1BTxfno4ZbAZyTiDk1YREnF75MHxIePrRsyWkZEpuLIIuCse2upM04/4DfZMUkXp4HDFMZ0q7hFHNQQQT2ZC9cIH7ppsw3dEPVR+zapw2sHdX7joJZalYezmw3TfcCWtRpgAiFN8fwYrUZvBOl+vkNXBPKvc0FZj18keSq2T00xl8Aev5CF9fejT6mF2cpnZNJxqgE82y9jVo5/11p+a5R2apF0NKdVlJ5NbDPD7H+X3k8JH0+be5177/pf7zJgxuDHbaffM7f6TuEqliRoqWVO3xlLcUWmv3DhuJZSv2YezvSah2NDfbY/as9K/O5a63gwZlb1QchVg9VXYMGZicqSWtqTpte6dK8CiJv/MOTJt7assnfwEyZHSGDLgp5sKObUYrBUZR37riNdy0GwpJgj54YFUyZ7Db5recQWJkBltJzHw2dqqLjPnwdzi7WWnBfirore/oCxqyb19F5PysYooTvh+UzGIlZS7LniY9vgS+eSdEyybkKZhOHg/Bax655PbG8TJaAp0yJX1Xih31OfekHRkBclYGobjUc9aeL/2e/Vvk2fZ+qiJruqaPaR/oybW1HjR7tv1X+eRhc2HfteBYjJbqdE3ScekC9MmgCnUx0l8HvbizGWOpZBLimVR4cTc5dTbnmIsUsxrVd+P0QO51hyqKY09QSqpTummUUVyltB1AI8duC4TuLW49BUOCMKJqpZaKzOnOqcBU8Yp5Regfo5cmKA1C6wMCh0dbIM0FtQbNVfcFcqyoY1I6WkwN8HEAXqvbc84BXa4sry+6zTIxh+tOi/XwlBIadM9DKMfwCbIqeTSJGqR2wb9dpR4AfGaLqxtiEqf/uKkQ56CPfcAHD9oq/4qXHUq5cmqPGEMiKNCqH9CopVFiZRYvGrF9VySRaT20E6kYmq0tVlGe/TddHSDgN0vIenujg7eR9QkGWx2pL6MbKpg7S37TO0Mbuh9ku97g2fZgduf9xzYmlBD4jqy6Fuxtlwapy8YIYgpeivmTcixj3n1SRGMYZ7BkttCd2GDn5QJt3VUMVLITyia6h0KBHr", rf:"Oex61eeHRWtj8KXgQAP11g==.cXFFwUVZDXBWHC4k.hYzRaFAtLB/lcG5kteHVGPac8o6O6hVvYiiqryxU5smI6gzxTBMCpkQ9JCsR3Zb1ir4rLlFJDX2QpndhFX1bJIpzLNmmeFRGYNySgy+sBS6CTDU4T/lWaomx0/MjX3/LEWielt+lZ8G7b/z+CZXr2ObdvXf1eJq8IJtVqzVCA/7x9te7JF3DgwIFXwjoZ0yW9w8LgmcJYwECOjeShxUsWdIJo+1syxmhGAsOZlLABx0aS7lQEClEn56h+EhgCN2qbgT725zzKMgLAfgvTDhWPfqz91LsxxHsGYszgSdxCgPJT8i2OBcKp/efSo+n3J9CEq4LsxX90rwsW4shdt9h3jizmVMAbgdnS4VAPDq8cPOnCNttZq6DAblT75DhHZP4jkHEBMvc+dFFeTdlb6cfh0YH3yWoLTGs35URbcDfy9fHTJHcl2NAa+g68YD4jjaw434waz3AtGF99DJShBq0pPYXTxsTcUWHnxXiiBa4WrdkzpmNXJdav1F3P4s4I1VOTb1FcQtcUUpW6CVontjk8vyEIIMJLb1SO7nufZc/rOJk1AhJnHcy20cia1a28H3/PoDJOyVkOLmVp8j3WAgCS1Y2qz+LrjebV4ZEmhyJKPYCn6tfdL9vSdxNIxHfaiI60J5798cVUohsjIQSHAEUjP7Z29WXL98g5FE9fd6NhgBEJkg+UghwCQRMUUXmh9L5P2RBNkPFR/SkgtgVmf4IyqQMhz5vJiYAriOb7cc/mgNMQ6hJv7gOKpY52gzr+t0VZN33ik4mCXkdvifk7fiKeyD4lS2NxYdlAKpEo3Beax2ktkAMpL+0Uv7KqngP3wTBn2I1RAKTqR0AWy1WEXFoKHR2ldCmAWw0QALFpobN1aP3onDhdNzQa1S7Vvj+rCnxsNjCxfoqiUXK+v6KKpbFS6xboMrLWs93wG8IGw9OWPbhWjbqt/DlzwfE5fGhQGrMcT0e5KVb3NcZeqWFHtxRUq6O9a3z/i7/0JjPdLeMUGbwry782QQl9Zr4n9MAc6KLXE0wCYc1PSvs69byT9uq2ipEl5aTdfE/yEeJycReFoYSOgGzJ6vB+b1E97hNhnFa8JxgRLSeR/eQTsrRe1DqXfiIoJ+2SanVCz2fvuLWVi7bHyYLoiFPChkTxUhmGWIo8Y9XtOUhx05v+Vjt7qiEtdbFXKGH81SsRGTy3Wd4edPXeEzZyCLw+rHhq7Zce70Rma6V8WxhoIrppZzi2C9aJGKe6XVZOBvLsDiSSRFzXg47VflqU3K1MIu9i1IQHv3UFPgZF0aZ5+kECTDWi+uzVR3VyIq1dDvS6W2VFGjgXv+uqY/ZqDmjxDv/9+W6tPdi5lHSjw5JddpJ5y0+PkIO0XtwkiWx9/aubX9+nl+4oqAkeDE5WUy4EuquzwM0GG6Eo7rNpZy587KgXzjMBeZyc8UNidNtiLCcBdJkMtUThhfSXI6gKNSnIvnPL5AzhibhPFjmU4LxjOQ3tTW64CTNY/oxOJP8PYH7h8w8y9KRkhJQBkHR1lPBG7UpbH/OzQftHTsPu3tELbl6U1eUJLS7dOHXXvwKtwwTDOrsDQCcKViL++Vasas14ESgz47rttJXLmHl1+TJr+SEwd11mmPlr6EbBQMvECq76uDf9OD2M0tql8F6aw0hTjqrf1MkwSukGB1lPGKeGAxe23kxoL0="};
+const PINNWAND_URL = ""; // optional: Link zur Kurs-Pinnwand (z. B. TaskCards), dann erscheint ein Button
+
+const COURSES = [["de","Deutsch"],["ku","Kunst"],["ge","Geschichte"],["en","Englisch"]];
+const STAMPS = [["zeit","Zeit",'var(--acc)'],["orte","Orte",'var(--red)'],["de","Deutsch",'var(--gold)'],["ku","Kunst",'var(--red)'],["ge","Geschichte",'var(--acc)'],["en","English",'var(--gold)']];
+
+const TIMELINE = [
+ [1775,"Goethe kommt nach Weimar","Herzog Carl August holt den 26-Jährigen an den Hof; Goethe bleibt bis zu seinem Tod 1832."],
+ [1799,"Schiller zieht nach Weimar","Die enge Zusammenarbeit mit Goethe am Hoftheater beginnt."],
+ [1857,"Das Goethe-Schiller-Denkmal wird enthüllt","Es steht bis heute vor dem Theater – dem späteren Tagungsort der Nationalversammlung."],
+ [1919,"Die Nationalversammlung tagt im Nationaltheater","Am 11. Februar wählt sie Friedrich Ebert zum ersten Reichspräsidenten."],
+ [1923,"Die Bauhaus-Ausstellung zeigt das Haus Am Horn","Das erste Musterhaus nach Bauhaus-Ideen."],
+ [1925,"Das Bauhaus verlässt Weimar","Unter politischem Druck und nach Mittelkürzungen zieht die Schule nach Dessau."],
+ [1926,"Die NSDAP hält in Weimar einen Parteitag ab","Hier erhält die Hitlerjugend ihren Namen."],
+ [1930,"Ein Nationalsozialist wird Minister in Thüringen","Wilhelm Frick ist der erste NSDAP-Minister in einer Landesregierung."],
+ [1936,"Spatenstich für das Gauforum","Hitler persönlich eröffnet die Bauarbeiten am NS-Parteizentrum mitten in der Stadt."],
+ [1937,"Auf dem Ettersberg entsteht ein Konzentrationslager","Die SS lässt das KZ Buchenwald errichten – wenige Kilometer vom Stadtzentrum."],
+ [1945,"US-Truppen erreichen Buchenwald","Am 11. April; kurz zuvor hatte der Widerstand der Häftlinge die Kontrolle übernommen."]
+];
+
+const PLACES = ["Theaterplatz","Goethes Wohnhaus am Frauenplan","Schillers Wohnhaus","Haus Am Horn","Gauforum","Ettersberg","Park an der Ilm"];
+const ORTE = [
+ ["Hier tagte 1919 die Nationalversammlung – und hier stehen Goethe und Schiller gemeinsam auf einem Sockel.",0,"Das Nationaltheater am Theaterplatz. Gegenüber liegt heute das Haus der Weimarer Republik: Klassik und Demokratie an einem Platz."],
+ ["Rund fünfzig Jahre lebte hier ein Dichter, bis zu seinem Tod 1832.",1,"Goethe wohnte ab 1782 am Frauenplan. Heute Teil des Goethe-Nationalmuseums."],
+ ["Hier wurde 1804 der „Wilhelm Tell“ vollendet.",2,"Schiller lebte ab 1802 in seinem Haus an der heutigen Schillerstraße und starb dort 1805."],
+ ["Ein schlichter Würfel mit hohem Mittelraum, gebaut für eine Ausstellung im Jahr 1923.",3,"Das Haus Am Horn nach dem Entwurf von Georg Muche – das einzige Bauhaus-Gebäude der Weimarer Jahre."],
+ ["Ein monumentaler NS-Bau in der Innenstadt, heute Sitz eines Museums zur Zwangsarbeit.",4,"Das ehemalige Gauforum am Jorge-Semprún-Platz. Ihr wart heute dort."],
+ ["Goethe ging hier spazieren. 1937 wurde hier der Wald für ein Lager gerodet.",5,"Der Ettersberg nördlich der Stadt. Der Ort verbindet Klassik und Verbrechen wie kein anderer."],
+ ["Hier liegt das kleine Haus, das Goethe als erstes in Weimar bewohnte.",6,"Goethes Gartenhaus im Park an der Ilm – ein Geschenk des Herzogs."]
+];
+
+const DOSS = {
+ ge:{t:"Geschichte: Der Geist von Weimar",i:"Wie die erste Demokratie in einer Kleinstadt begann – und wie schnell sich dieselbe Stadt veränderte.",s:[
+  {k:"read",h:"Januar 1919: Warum ausgerechnet Weimar?",p:["Am 19. Januar 1919 wählen die Deutschen eine Nationalversammlung – zum ersten Mal dürfen auch Frauen wählen. Berlin ist unruhig, in den Straßen wird gekämpft. Die Regierung sucht einen anderen Tagungsort.","Am 6. Februar tritt die Versammlung im Nationaltheater in Weimar zusammen. Die Kleinstadt mit 37.000 Einwohnern wächst über Nacht um rund 4.000 Gäste. Unter den Abgeordneten sind 37 Frauen."]},
+  {k:"quote",t:"Es wird in der ganzen Welt angenehm empfunden werden, wenn man den Geist von Weimar mit dem Aufbau des neuen Deutschen Reiches verbindet.",w:"Friedrich Ebert, 14. Januar 1919"},
+  {k:"mc",q:"Welches Motiv für den Tagungsort steckt in genau diesem Satz?",o:["Das Bild Deutschlands im Ausland","Schutz vor den Unruhen in Berlin","Die Nähe zur Thüringer Industrie","Ein Wunsch der Weimarer Stadtverwaltung"],c:0,x:"Die Unruhen in Berlin waren ein echter Grund – aber davon spricht dieser Satz nicht. Ebert denkt an die Wirkung nach außen: Kurz nach dem verlorenen Krieg und vor den Friedensverhandlungen soll die neue Republik mit Goethe und Schiller verbunden werden, nicht mit Kaiser und Militär. Gute Quellenarbeit heißt: unterscheiden, was eine Quelle sagt und was wir sonst wissen."},
+  {k:"quote",t:"… die Wandlung vom Imperialismus zum Idealismus, von der Weltmacht zur geistigen Größe zu vollziehen.",w:"Friedrich Ebert, Rede zur Eröffnung der Nationalversammlung, 6. Februar 1919"},
+  {k:"claim",s:"Ebert nennt Goethe und Schiller in diesem Satz beim Namen.",a:"nein",x:"Er nennt sie nicht – er muss es auch nicht. „Geistige Größe“ in Weimar: Jeder im Saal wusste, wer gemeint war. Achtet morgen darauf, wie oft Weimar mit Klassik verbunden wird, ohne dass Namen fallen."},
+  {k:"claim",s:"Ebert verspricht, Deutschland werde wieder zur Weltmacht.",a:"nein",x:"Das Gegenteil: Er will die Wandlung weg von der Weltmacht. Diese Absage an Großmachtpolitik machte die Republik für viele Nationalisten von Anfang an verdächtig."},
+  {k:"read",h:"Die Verfassung",p:["Am 11. August 1919 wird die Verfassung unterzeichnet. Artikel 1: „Das Deutsche Reich ist eine Republik. Die Staatsgewalt geht vom Volke aus.“","Artikel 109 legt fest, dass Männer und Frauen „grundsätzlich dieselben staatsbürgerlichen Rechte und Pflichten“ haben. Und Artikel 48 gibt dem Reichspräsidenten besondere Befugnisse für den Notfall."]},
+  {k:"quote",t:"Der Reichspräsident kann, wenn im Deutschen Reiche die öffentliche Sicherheit und Ordnung erheblich gestört oder gefährdet wird, die zur Wiederherstellung der öffentlichen Sicherheit und Ordnung nötigen Maßnahmen treffen …",w:"Weimarer Reichsverfassung, Artikel 48, Absatz 2"},
+  {k:"mc",q:"Wo liegt die Schwachstelle dieses Artikels?",o:["Der Präsident entscheidet selbst, wann die Ordnung „gestört“ ist","Er verbietet alle Parteien","Er gilt nur in Kriegszeiten","Er schafft das Parlament ab"],c:0,x:"„Erheblich gestört“ und „nötige Maßnahmen“ sind dehnbare Begriffe. Ab 1930 regierten Präsidialkabinette mit Notverordnungen am Parlament vorbei, und 1933 stützte sich die Reichstagsbrandverordnung auf genau diesen Artikel."},
+  {k:"read",h:"Die Stadt kippt",p:["1926 hält die NSDAP in Weimar einen ihrer ersten großen Parteitage ab; hier bekommt die Hitlerjugend ihren Namen. 1930 wird Wilhelm Frick in Thüringen Minister – der erste Nationalsozialist in einer Landesregierung. 1932 führt Gauleiter Fritz Sauckel die Thüringer Landesregierung.","Ab 1936 entsteht mitten in der Stadt das Gauforum: Parteizentrale, Aufmarschplatz, geplante Großhalle. 1942 wird Sauckel „Generalbevollmächtigter für den Arbeitseinsatz“ und organisiert die Verschleppung von Millionen Menschen zur Zwangsarbeit."]},
+  {k:"mc",q:"Was zeigt diese Abfolge über das Jahr 1933?",o:["In Thüringen regierten Nationalsozialisten schon, bevor sie im Reich an die Macht kamen","Die Machtübernahme kam für Weimar völlig überraschend","Weimar blieb bis 1933 eine Hochburg der Demokratie","Die NSDAP war in Thüringen bedeutungslos"],c:0,x:"Thüringen war ein Experimentierfeld: Was ab 1933 im ganzen Reich geschah, wurde hier vorher erprobt. Das „Jahr null“ 1933 ist von Weimar aus betrachtet eher ein Zwischenschritt."},
+  {k:"claim",s:"Die Verbindung zwischen Weimar und der NS-Zwangsarbeit ist rein zufällig – das Museum steht nur zufällig im Gauforum.",a:"nein",x:"Sauckel residierte als Gauleiter in Weimar, bevor er die Zwangsarbeit im ganzen Reich organisierte. Das Museum steht also genau dort, wo einer der Hauptverantwortlichen seine Macht aufbaute."},
+  {k:"think",q:"Vor dem Gauforum: Wie wirkt der Bau auf euch? Und warum hat man ihn nach 1945 wohl nicht abgerissen?"}
+ ]},
+ de:{t:"Deutsch: Edel sei der Mensch",i:"Was die Weimarer Klassik vom Menschen verlangte – und was spätere Zeiten daraus machten.",s:[
+  {k:"read",h:"Zwei Dichter, ein Hof",p:["1775 holt der junge Herzog Carl August den 26-jährigen Goethe nach Weimar; Goethe wird Minister und bleibt bis zu seinem Tod. 1794 beginnt in Jena die Arbeitsfreundschaft mit Schiller, 1799 zieht Schiller nach Weimar.","Ihr gemeinsames Programm: Der Mensch soll sich durch Kunst und Bildung zu einem freien, sittlichen Wesen entwickeln. Die Klassik versteht sich als Antwort auf die Gewalt der Französischen Revolution."]},
+  {k:"quote",t:"Edel sei der Mensch, / Hülfreich und gut! / Denn das allein / Unterscheidet ihn / Von allen Wesen, / Die wir kennen.",w:"Johann Wolfgang Goethe, „Das Göttliche“ (1783)"},
+  {k:"mc",q:"Warum heißt es „Edel sei der Mensch“ und nicht „Edel ist der Mensch“?",o:["Es ist eine Forderung, keine Beschreibung","Das war damals die übliche Grammatik","Goethe meint nur den Adel","Es reimt sich besser"],c:0,x:"„Sei“ ist ein Appell. Goethe behauptet nicht, dass Menschen gut sind – er fordert es. Humanität ist bei ihm eine Aufgabe, die jeder Mensch erst erfüllen muss. Diesen Gedanken werdet ihr am Ettersberg brauchen."},
+  {k:"claim",s:"Laut Goethe unterscheidet sich der Mensch vom Tier vor allem durch seinen Verstand.",a:"nein",x:"Das Gedicht nennt ausdrücklich das Handeln – edel, hilfreich, gut. Nicht Vernunft oder Macht machen den Menschen aus, sondern wie er sich zu anderen verhält."},
+  {k:"quote",t:"… der Mensch spielt nur, wo er in voller Bedeutung des Worts Mensch ist, und er ist nur da ganz Mensch, wo er spielt.",w:"Friedrich Schiller, „Über die ästhetische Erziehung des Menschen“, 15. Brief (1795)"},
+  {k:"mc",q:"Was meint Schiller hier mit „Spiel“?",o:["Die freie Beschäftigung mit Kunst, in der Verstand und Gefühl zusammenkommen","Gesellschaftsspiele am Weimarer Hof","Das Theaterspielen als Beruf","Zeitvertreib ohne Ernst"],c:0,x:"Im „Spiel“ mit dem Schönen ist der Mensch weder von Trieben noch von Pflichten beherrscht – er ist frei. Daraus soll eine freie Gesellschaft wachsen. Ein großer Anspruch an die Kunst."},
+  {k:"read",h:"Ein Denkmal für eine Nation, die es noch nicht gab",p:["1857 wird vor dem Theater das Goethe-Schiller-Denkmal von Ernst Rietschel enthüllt – zum 100. Geburtstag von Carl August. Goethe legt die Hand auf Schillers Schulter, beide halten gemeinsam den Lorbeerkranz.","Auf dem Sockel steht: „Dem Dichterpaar Goethe und Schiller das Vaterland“. Bezahlt wurde es zum Teil durch Sammlungen."]},
+  {k:"mc",q:"Was ist an der Inschrift von 1857 bemerkenswert?",o:["Ein „Vaterland“ ehrt die Dichter, obwohl es noch keinen deutschen Nationalstaat gab","Sie ist in Latein verfasst","Sie nennt den Herzog als Stifter","Sie stammt von Goethe selbst"],c:0,x:"Der deutsche Nationalstaat entstand erst 1871. Vorher war „Deutschland“ vor allem eine Kulturnation – und Goethe und Schiller wurden zu ihren Symbolfiguren. Wer Symbole hat, kann sie auch vereinnahmen."},
+  {k:"read",h:"Vereinnahmung",p:["Die Nationalsozialisten machten Weimar zur Bühne. Ab 1938 ließ das Propagandaministerium hier „Großdeutsche Dichtertreffen“ veranstalten: Schriftsteller sollten sich in den Dienst des Regimes stellen, die Klassik lieferte die Kulisse.","Morgen werdet ihr sehen, wie nah der Ettersberg – Goethes Spaziergangsberg – an dieser Stadt liegt."]},
+  {k:"think",q:"Goethe fordert: Edel sei der Mensch. Rund 150 Jahre später entsteht wenige Kilometer entfernt ein Konzentrationslager. Hat die Bildung versagt – oder war der Anspruch an sie zu groß?"}
+ ]},
+ ku:{t:"Kunst: Zum Handwerk zurück!",i:"Wie in Weimar die einflussreichste Kunstschule des 20. Jahrhunderts entstand – und warum sie gehen musste.",s:[
+  {k:"read",h:"April 1919",p:["Wenige Wochen nach der Nationalversammlung gründet der Architekt Walter Gropius in Weimar das Staatliche Bauhaus. Er vereint die Kunsthochschule mit der Kunstgewerbeschule, die Henry van de Velde aufgebaut hatte.","Am 1. April 1919 erscheint das Gründungsmanifest. Auf dem Titelblatt: ein Holzschnitt von Lyonel Feininger, die „Kathedrale“."]},
+  {k:"quote",t:"Das Endziel aller bildnerischen Tätigkeit ist der Bau! … Architekten, Bildhauer, Maler, wir alle müssen zum Handwerk zurück! Denn es gibt keine „Kunst von Beruf“.",w:"Walter Gropius, Manifest des Staatlichen Bauhauses, 1919"},
+  {k:"mc",q:"Warum passt ausgerechnet eine Kathedrale auf dieses Titelblatt?",o:["Die mittelalterliche Bauhütte als Vorbild: viele Gewerke arbeiten gemeinsam an einem Werk","Gropius wollte vor allem Kirchen bauen","Das Bauhaus war eine kirchliche Schule","Feininger zeichnete nur Kirchen"],c:0,x:"In den Bauhütten der Kathedralen arbeiteten Steinmetze, Glaser und Schnitzer zusammen – ohne Trennung zwischen „Künstler“ und „Handwerker“. Genau das wollte Gropius erneuern."},
+  {k:"mc",g:1,q:"Rate mal: Seit wann konnte man am Bauhaus Architektur studieren?",o:["Erst ab 1925 in Dessau","Von Anfang an, 1919","Ab 1923 mit dem Haus Am Horn","Nie"],c:0,x:"Paradox: Das Manifest erklärt den Bau zum Endziel – eine eigene Architekturabteilung gab es in Weimar aber nicht. Sie entstand erst nach dem Umzug nach Dessau."},
+  {k:"read",h:"Das Haus Am Horn und der Gegenwind",p:["Für die große Bauhaus-Ausstellung 1923 entsteht das Haus Am Horn nach einem Entwurf von Georg Muche: ein schlichter Würfel, jeder Raum auf seine Funktion hin gedacht.","Vielen Weimarern war die Schule zu modern, zu international, zu links. Nach der Landtagswahl 1924 kürzt die neue rechte Regierung das Budget drastisch. 1925 zieht das Bauhaus nach Dessau."]},
+  {k:"claim",s:"Das Bauhaus verließ Weimar, weil die Schule zu groß für die Stadt geworden war.",a:"nein",x:"Der Grund war politisch: Mittelkürzungen und offene Ablehnung durch eine rechte Landesregierung. Das Bauhaus ist damit eines der ersten Opfer des politischen Klimawandels in Thüringen."},
+  {k:"read",h:"1930: Übermalt",p:["Der Nationalsozialist Wilhelm Frick wird 1930 Minister in Thüringen und setzt den Architekten Paul Schultze-Naumburg als Direktor der Weimarer Kunsthochschule ein. Oskar Schlemmers Wandgestaltungen im ehemaligen Bauhaus-Gebäude werden übertüncht.","1933 löst sich das Bauhaus in Berlin unter dem Druck der Nationalsozialisten auf. Viele emigrieren, manche passen sich an, andere werden verfolgt."]},
+  {k:"mc",q:"Was zeigt die Übermalung von 1930?",o:["NS-Kulturpolitik begann in Thüringen schon vor 1933","Die Wandbilder waren beschädigt","Schlemmer wollte neue Bilder malen","Es war eine reine Renovierung"],c:0,x:"Drei Jahre vor der Machtübernahme im Reich wurde in Weimar bereits „gesäubert“. Das Muster – moderne Kunst als „undeutsch“ – mündete 1937 in die Ausstellung „Entartete Kunst“."},
+  {k:"think",q:"Am Bauhaus-Museum: Es steht heute in Sichtweite des Gauforums. Zufall oder Statement? Und: Morgen begegnet euch die Handschrift des Bauhauses an einem Ort, an dem ihr sie nicht erwartet. Achtet darauf."}
+ ]},
+ en:{t:"English: Bearing witness",i:"How the world learned about Buchenwald – and why the witnesses insisted on being believed.",s:[
+  {k:"read",h:"April 1945",p:["On 4 April 1945, US troops liberate Ohrdruf, a subcamp of Buchenwald – the first Nazi camp liberated by American forces. On 12 April, Generals Eisenhower, Bradley and Patton visit the camp.","Three days later, Eisenhower writes to General George C. Marshall in Washington."]},
+  {k:"quote",t:"I made the visit deliberately, in order to be in position to give first-hand evidence of these things if ever, in the future, there develops a tendency to charge these allegations merely to “propaganda.”",w:"Dwight D. Eisenhower to George C. Marshall, 15 April 1945"},
+  {k:"mc",q:"What is Eisenhower worried about?",o:["That people will later deny the crimes and call them propaganda","That the press will exaggerate","That Marshall will not believe his soldiers","That the camp will be rebuilt"],c:0,x:"Eisenhower anticipated denial before the war was even over. On 19 April he asked for members of Congress and journalists to come and see the camps themselves."},
+  {k:"claim",s:"Eisenhower visited the camp more or less by accident.",a:"nein",x:"He stresses the opposite: “deliberately”. Being an eyewitness was the point."},
+  {k:"read",h:"Buchenwald, 11–16 April",p:["On 11 April, as the SS guards flee, the prisoners' underground resistance takes control of Buchenwald; that afternoon US troops arrive. The CBS correspondent Edward R. Murrow visits the camp on 12 April.","On 15 April, his report is broadcast to millions of listeners. It ends with a plea."]},
+  {k:"quote",t:"I pray you to believe what I have said about Buchenwald.",w:"Edward R. Murrow, CBS radio, 15 April 1945"},
+  {k:"mc",q:"Why would one of America's most trusted reporters have to ask listeners to believe him?",o:["The crimes were so extreme – and stories of WWI atrocities had made people sceptical","He had a reputation for exaggerating","CBS had doubted his report","He had not seen the camp himself"],c:0,x:"Some atrocity stories from World War I had turned out to be propaganda. Many people had learned to distrust such reports – which made it harder to believe the truth in 1945. Murrow and Eisenhower are fighting the same problem."},
+  {k:"read",h:"16 April 1945: Weimar faces the camp",p:["On General Patton's order, about 1,000 residents of Weimar are made to walk up the Ettersberg and tour the camp. Survivors and soldiers show them the crematorium and the barracks. Photographs of their faces go around the world."]},
+  {k:"mc",q:"Why did the Americans bring the citizens of Weimar to the camp?",o:["To confront them with what had happened next door – no one should say “we didn't know”","To use them as workers","To show them the liberated survivors' celebration","To hold a trial"],c:0,x:"The camp was only a few kilometres away; Weimar businesses had traded with it, and buses had run there daily. The tour forced the town to see what it had lived alongside."},
+  {k:"think",q:"At the memorial: Which place or object would you choose to “bear witness” today – and how would you explain it to someone in the US who has never heard of Buchenwald?"}
+ ]},
+ orte:{t:"Wo war das? Spurensuche",i:"Erst zuordnen, dann vor Ort genauer hinschauen. Die Spurensuche-Aufgaben am Ende löst ihr in Weimar.",s:[]}
+};
+const ORTE_SPOTS = [
+ {k:"spot",q:"Theaterplatz: Lest die Inschrift am Sockel des Goethe-Schiller-Denkmals. Wer ehrt hier wen?",r:"„Dem Dichterpaar Goethe und Schiller das Vaterland“ – 1857, vierzehn Jahre bevor es einen deutschen Nationalstaat gab."},
+ {k:"spot",q:"Theaterplatz: Dreht euch einmal im Kreis. Welche Epochen begegnen sich auf diesem einen Platz?",r:"Klassik (das Denkmal), Republik (das Nationaltheater, Tagungsort 1919) und ihre Erinnerung (das Haus der Weimarer Republik gegenüber)."},
+ {k:"spot",q:"Am Gauforum: Sucht den großen Platz und die Achsen der Gebäude. Wofür war diese Architektur gemacht – für Einzelne oder für Massen?",r:"Für Massen: Aufmärsche, Kundgebungen, eine geplante Großhalle. Der Einzelne sollte sich klein fühlen – das Gegenteil des Hauses Am Horn."}
+];
+
+const $=s=>document.querySelector(s);
+let S={stamps:{},course:null,keys:{},notes:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem("weimarpass")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("weimarpass",JSON.stringify(S))}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function stampSVG(label,col,on,rot){
+  return `<svg viewBox="0 0 100 100" aria-label="${label}${on?" gestempelt":" offen"}">
+  ${on?`<g transform="rotate(${rot} 50 50)" opacity=".92"><circle cx="50" cy="50" r="44" fill="none" stroke="${col}" stroke-width="5"/><circle cx="50" cy="50" r="35" fill="none" stroke="${col}" stroke-width="1.5"/>
+  <text x="50" y="47" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="${label.length>7?11:15}" ${label.length>7?'textLength="58" lengthAdjust="spacingAndGlyphs"':""} fill="${col}">${label.toUpperCase()}</text>
+  <text x="50" y="64" text-anchor="middle" font-family="Archivo" font-weight="700" font-size="10" fill="${col}">WEIMAR 27</text></g>`
+  :`<circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 5"/><text x="50" y="55" text-anchor="middle" font-family="Archivo" font-size="12" fill="var(--mut)">${label}</text>`}</svg>`;
+}
+function renderPass(){
+  const n=STAMPS.filter(s=>S.stamps[s[0]]).length;
+  $("#count").textContent=`${n} von 6 Stempeln`;
+  $("#stamps").innerHTML=STAMPS.map((s,i)=>`<div class="st">${stampSVG(s[1],s[2],S.stamps[s[0]],[-8,6,-4,9,-10,5][i])}</div>`).join("")
+   +`<div class="st">${lockSVG("Buchenwald",S.keys.bw)}</div><div class="st">${lockSVG("Rückfahrt",S.keys.rf)}</div>`;
+}
+function lockSVG(l,open){return `<svg viewBox="0 0 100 100" aria-label="${l} ${open?"geöffnet":"gesperrt"}"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--q)" stroke-width="2"/><text x="50" y="${open?55:47}" text-anchor="middle" font-family="Archivo" font-size="11" fill="var(--q)">${l}</text>${open?"":`<text x="50" y="64" text-anchor="middle" font-family="Archivo" font-size="10" fill="var(--q)">Codewort</text>`}</svg>`}
+
+const MODS=[
+ {id:"zeit",t:"Zeitstrahl 1775–1945",s:"Bring elf Ereignisse in die richtige Reihenfolge.",c:"#2643c4",n:"1"},
+ {id:"orte",t:"Wo war das? Spurensuche",s:"Sieben Orte zuordnen, drei Aufgaben für vor Ort.",c:"#d23a2c",n:"2"},
+ {id:"de",t:DOSS.de.t,s:"Dossier: Goethe, Schiller und was aus ihnen gemacht wurde.",c:"#c98f00",n:"D",k:"de"},
+ {id:"ku",t:DOSS.ku.t,s:"Dossier: das Bauhaus in Weimar, Aufbruch und Vertreibung.",c:"#d23a2c",n:"K",k:"ku"},
+ {id:"ge",t:DOSS.ge.t,s:"Dossier: Republik, Verfassung und die Stadt, die kippt.",c:"#2643c4",n:"G",k:"ge"},
+ {id:"en",t:DOSS.en.t,s:"Dossier in English: Eisenhower, Murrow and the witnesses.",c:"#c98f00",n:"E",k:"en"},
+ {id:"bw",t:"Auf dem Weg nach Buchenwald",s:"Öffnet sich auf der Fahrt zur Gedenkstätte.",n:"·",quiet:1},
+ {id:"rf",t:"Rückfahrt: Nachdenken",s:"Öffnet sich auf der Heimfahrt.",n:"·",quiet:1}
+];
+function renderHome(){
+  $("#course").innerHTML=COURSES.map(c=>`<button class="chip" data-c="${c[0]}" aria-pressed="${S.course===c[0]}">${c[1]}</button>`).join("");
+  $("#mods").innerHTML=`<p class="sec">Hinfahrt · jedes Dossier mit Kontext, Quellen und Aufgaben, ca. 10 Minuten</p>`+MODS.map((m,i)=>(i==6?`<p class="sec">Unterwegs freigeschaltet</p>`:"")+
+   `<button class="mod${m.quiet?" quiet":""}${m.k&&m.k===S.course?" rec":""}" data-m="${m.id}"><span class="dot" style="background:${m.c||""}">${m.quiet?(S.keys[m.id]?"✓":'<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="1.5" y="8" width="13" height="9" rx="2" fill="currentColor"/><path d="M4.5 8V5.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="currentColor" stroke-width="2"/></svg>'):m.n}</span><span><b>${m.t}</b><small>${m.s}</small>${m.k&&m.k===S.course?`<span class="tag">Dein Kurspfad</span>`:""}</span><span aria-hidden="true">${S.stamps[m.id]?"✓":"›"}</span></button>`).join("");
+  renderPass();
+}
+function show(html,quiet){$("#home").style.display="none";$("header").style.display="none";const v=$("#view");v.style.display="block";v.className="wrap"+(quiet?" quiet":"");v.innerHTML=`<button class="ghost back" id="back">← Zur Übersicht</button>`+html;window.scrollTo(0,0)}
+function home(){$("#view").style.display="none";$("header").style.display="block";$("#home").style.display="block";renderHome();window.scrollTo(0,0)}
+function finish(id,line,extra){S.stamps[id]=1;save();const s=STAMPS.find(x=>x[0]===id);
+  $("#stage").innerHTML=`<div class="done">${stampSVG(s[1],s[2],1,-6)}<h3>Gestempelt.</h3><p>${line}</p><div class="row" style="justify-content:center"><button id="again" class="ghost">Nochmal</button><button id="home2">Zur Übersicht</button></div></div>${extra||""}`;
+  $("#again").onclick=()=>openMod(id);$("#home2").onclick=home;$("#bar")&&($("#bar").style.width="100%");}
+
+function timeline(){
+  show(`<h2>Zeitstrahl 1775–1945</h2><p class="intro">Tippe immer das früheste der verbleibenden Ereignisse an. Fehler sind erlaubt – sie werden nur gezählt.</p><div class="box" id="stage"><ol class="placed" id="placed"></ol><div class="prog" id="tp"></div><div class="pool" id="pool"></div></div>`);
+  let rest=shuffle(TIMELINE),done=[],err=0;
+  const draw=()=>{$("#placed").innerHTML=done.map(e=>`<li><span class="y">${e[0]}</span><span>${e[1]}<small>${e[2]}</small></span></li>`).join("");
+    $("#tp").textContent=`${done.length} von ${TIMELINE.length} gelegt · ${err} Fehlversuche`;
+    $("#pool").innerHTML=rest.map((e,i)=>`<button class="opt" data-i="${i}">${e[1]}</button>`).join("");};
+  draw();
+  $("#pool").onclick=ev=>{const b=ev.target.closest(".opt");if(!b)return;const e=rest[+b.dataset.i];const min=Math.min(...rest.map(r=>r[0]));
+    if(e[0]===min){done.push(e);rest.splice(+b.dataset.i,1);if(!rest.length)return finish("zeit",err===0?"Fehlerfrei – stark.":`Geschafft mit ${err} Fehlversuchen.`);draw()}
+    else{err++;b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");$("#tp").textContent=`${done.length} von ${TIMELINE.length} gelegt · ${err} Fehlversuche`}};
+}
+
+function dossier(id,D){
+  show(`<h2>${D.t}</h2><p class="intro">${D.i}</p><div class="bar"><i id="bar"></i></div><div class="box" id="stage"></div>`);
+  const steps=D.s;let k=0,score=0,max=0;const keep=[];const E=id==="en";const T=E?{c:"Context",q:"Source",a:"Task",n:"Next",t:"For discussion at the site",tn:"This question goes on your list for Weimar.",s:"True or not?",ja:"True",nein:"False",offen:"The source doesn’t say",ok:"Right.",no:"Not quite.",g:"Puzzle – guessing allowed"}:{c:"Kontext",q:"Quelle",a:"Aufgabe",n:"Weiter",t:"Zum Diskutieren vor Ort",tn:"Diese Frage landet am Ende auf eurer Liste für Weimar.",s:"Stimmt das?",ja:"Stimmt",nein:"Stimmt nicht",offen:"Sagt die Quelle nicht",ok:"Richtig.",no:"Nicht ganz.",g:"Rätsel – hier darf geraten werden"};
+  const nextBtn=(lbl)=>`<div class="row"><button id="nx">${lbl||T.n}</button></div>`;
+  const go=()=>{k++;if(k<steps.length)step();else{const extra=keep.length?`<div class="keep"><h3>Nehmt mit nach Weimar</h3>${keep.map(q=>`<p>${q}</p>`).join("")}</div>`:"";finish(id,max?`${score} von ${max} Aufgaben gelöst.`:"Dossier gelesen.",extra)}};
+  const step=()=>{const it=steps[k];$("#bar").style.width=`${Math.round(k/steps.length*100)}%`;const st=$("#stage");st.onclick=null;
+    if(it.k==="read"){st.innerHTML=`<div class="kick">${T.c}</div><h3>${it.h}</h3>${it.p.map(p=>`<p>${p}</p>`).join("")}`+nextBtn();$("#nx").onclick=go}
+    else if(it.k==="quote"){st.innerHTML=`<div class="kick">${T.q}</div><figure class="qt"><blockquote>${it.t.replace(/ \/ /g,"<br>")}</blockquote><figcaption>${it.w}</figcaption></figure>`+nextBtn();$("#nx").onclick=go}
+    else if(it.k==="think"){keep.push(it.q);st.innerHTML=`<div class="kick">${T.t}</div><p class="big">${it.q}</p><p class="note">${T.tn}</p>`+nextBtn();$("#nx").onclick=go}
+    else if(it.k==="spot"){keep.push(it.q);st.innerHTML=`<div class="kick">Spurensuche vor Ort</div><p class="big">${it.q}</p><div class="row"><button class="ghost" id="rv">Auflösung zeigen</button><button id="nx">Weiter</button></div><div id="ex"></div>`;$("#rv").onclick=()=>{$("#ex").innerHTML=`<p class="expl">${it.r}</p>`};$("#nx").onclick=go}
+    else if(it.k==="claim"){max++;const L={ja:T.ja,nein:T.nein,offen:T.offen};
+      st.innerHTML=`<div class="kick">${T.s}</div><p class="big">${E?"“":"„"}${it.s}“</p>${Object.keys(L).map(v=>`<button class="opt" data-v="${v}">${L[v]}</button>`).join("")}<div id="ex"></div>`;
+      st.onclick=ev=>{const b=ev.target.closest(".opt");if(!b||$("#ex").innerHTML)return;const ok=b.dataset.v===it.a;if(ok)score++;
+        st.querySelectorAll(".opt").forEach(x=>{if(x.dataset.v===it.a)x.classList.add("right");x.disabled=true});if(!ok)b.classList.add("wrong");
+        $("#ex").innerHTML=`<p class="expl"><b>${ok?T.ok:T.no}</b> ${it.x}</p>`+nextBtn();$("#nx").onclick=go}}
+    else{max++;const right=it.o[it.c];const opts=shuffle(it.o);
+      st.innerHTML=`<div class="kick">${it.g?T.g:T.a}</div><h3>${it.q}</h3>${opts.map(o=>`<button class="opt" data-r="${o===right?1:0}">${o}</button>`).join("")}<div id="ex"></div>`;
+      st.onclick=ev=>{const b=ev.target.closest(".opt");if(!b||$("#ex").innerHTML)return;const ok=b.dataset.r==="1";if(ok)score++;
+        st.querySelectorAll(".opt").forEach(x=>{if(x.dataset.r==="1")x.classList.add("right");x.disabled=true});if(!ok)b.classList.add("wrong");
+        $("#ex").innerHTML=`<p class="expl"><b>${ok?T.ok:T.no}</b> ${it.x}</p>`+nextBtn();$("#nx").onclick=go}}
+    st.scrollIntoView({block:"start",behavior:"smooth"});};
+  step();
+}
+function openOrte(){const mc=shuffle(ORTE).map(o=>{const others=shuffle(PLACES.filter((p,i)=>i!==o[1])).slice(0,3);return{k:"mc",q:o[0],o:[PLACES[o[1]],...others],c:0,x:o[2]}});
+  dossier("orte",{t:DOSS.orte.t,i:DOSS.orte.i,s:[...mc,...ORTE_SPOTS]})}
+const norm=s=>s.trim().toUpperCase().replace(/\s+/g,"");
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decrypt(blob,pw){
+  const [salt,iv,ct]=blob.split(".").map(b64);
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(norm(pw)),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ct)));
+}
+async function openLocked(id){
+  const m=MODS.find(x=>x.id===id);
+  if(S.keys[id]){try{return renderLocked(id,await decrypt(LOCKED[id],S.keys[id]))}catch(e){delete S.keys[id];save()}}
+  show(`<h2>${m.t}</h2><p class="intro">Dieses Kapitel öffnet sich unterwegs. Ihr bekommt das Codewort im Bus.</p><form class="box" id="cf"><label for="pw" class="lbl" style="display:block;margin-bottom:8px;font-weight:700">Codewort</label><input id="pw" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="err" id="er"></div><div class="row"><button>Öffnen</button></div></form>`,1);
+  $("#cf").onsubmit=async ev=>{ev.preventDefault();$("#er").textContent="Prüfe …";
+    try{const data=await decrypt(LOCKED[id],$("#pw").value);S.keys[id]=norm($("#pw").value);save();renderLocked(id,data)}
+    catch(e){$("#er").textContent="Das Codewort passt nicht."}};
+}
+function renderLocked(id,d){
+  show(`<h2>${d.title}</h2><p class="intro">${d.intro}</p>`+d.cards.map((c,i)=>`<div class="card"><h3>${c.h}</h3>${c.p.map(p=>`<p>${p}</p>`).join("")}${c.q?`<p class="think">${c.q}</p>`:""}${c.w?`<textarea data-n="${id}-${i}" aria-label="${c.h}: deine Gedanken" placeholder="${c.w}"></textarea><p class="note">Bleibt nur auf deinem Handy gespeichert.</p>`:""}</div>`).join("")
+   +(id==="rf"?`<div class="row"><button id="cp">Meine Antworten kopieren</button>${PINNWAND_URL?`<a href="${PINNWAND_URL}" target="_blank" rel="noopener"><button class="ghost" type="button">Zur Kurs-Pinnwand</button></a>`:""}</div><p class="note" id="cpn"></p>`:"")
+   +`<p class="note" style="margin-top:22px">${d.foot}</p>`,1);
+  document.querySelectorAll("textarea[data-n]").forEach(t=>{t.value=S.notes[t.dataset.n]||"";t.oninput=()=>{S.notes[t.dataset.n]=t.value;save()}});
+  const cp=$("#cp");if(cp)cp.onclick=async()=>{const txt=d.cards.map((c,i)=>S.notes[`rf-${i}`]?`${c.h}\n${S.notes[`rf-${i}`]}`:"").filter(Boolean).join("\n\n");
+    try{await navigator.clipboard.writeText(txt||"(noch leer)");$("#cpn").textContent="Kopiert. Du kannst den Text jetzt einfügen, wo euer Kurs sammelt."}catch(e){$("#cpn").textContent="Kopieren ging nicht – markiere den Text im Feld und kopiere ihn von Hand."}};
+}
+
+function openMod(id){if(id==="zeit")timeline();else if(id==="orte")openOrte();else if(DOSS[id])dossier(id,DOSS[id]);else openLocked(id)}
+document.addEventListener("click",ev=>{const c=ev.target.closest(".chip");if(c){S.course=S.course===c.dataset.c?null:c.dataset.c;save();renderHome();return}
+  const m=ev.target.closest(".mod");if(m){openMod(m.dataset.m);return}if(ev.target.id==="back")home()});
+renderHome();
+}
+</script>
+</body>
+</html>
