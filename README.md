@@ -1,15 +1,19 @@
 # Weimar-Pass
 
-Lern-App für die Studienfahrt nach Weimar und zur Gedenkstätte Buchenwald (11./12. Februar 2027) – Geschichte-, Deutsch-, Kunst- und Englisch-LK, Jahrgangsstufe 13.
+Lernapp für die Studienfahrt nach Weimar und zur Gedenkstätte Buchenwald (11./12. Februar 2027), Jahrgangsstufe 13.
 
 **Live:** https://nb-gsn.github.io/weimarpass/
 
 ## Inhalt
-- **Hinfahrt:** Zeitstrahl 1775–1945, Spurensuche „Wo war das?“ und vier Dossiers mit Kontext, Quellen und Aufgaben (Geschichte, Deutsch, Kunst, English). Für jedes Kapitel gibt es einen Stempel im Pass.
-- **Unterwegs freigeschaltet:** „Auf dem Weg nach Buchenwald“ und „Rückfahrt: Nachdenken“ – ohne Punkte, per Codewort geöffnet. Die Inhalte sind verschlüsselt (AES-GCM) und ohne Codewort auch im Quelltext nicht lesbar.
+- **Vier Dossiers** (Geschichte, Deutsch, Kunst, English) mit Kontext, Quellen und Aufgaben. Jedes endet mit einem Fundwort. Alle vier Fundwörter zusammen öffnen das Kapitel zum Theaterplatz.
+- **Zwei Spiele:** Fundstücke datieren und Orte nach Entfernung und Himmelsrichtung auf der Karte finden.
+- **In Weimar:** Fragen für vor Ort mit Platz für Notizen, Termine der Geschichtsgruppe mit Google-Maps-Links.
+- **Mit Codewort:** ein ruhiges Kapitel für den Weg nach Buchenwald und eins für die Rückfahrt. Beide sind verschlüsselt (AES-GCM) und ohne Codewort auch im Quelltext nicht lesbar.
 
 ## Technik
-Eine einzelne HTML-Datei, keine Anmeldung, kein Server. Fortschritt und Notizen bleiben im Browser des jeweiligen Geräts (localStorage).
+`index.html`, die Schriften in `fonts/` und `sw.js` für den Betrieb ohne Netz. Keine Anmeldung, kein Server, keine Verbindung zu Google Fonts. Fortschritt und Notizen bleiben im Browser des jeweiligen Geräts.
+
+Schriften: Jost und Source Serif 4, beide unter der SIL Open Font License (Lizenztexte in `fonts/`).
 
 ## QR-Code
 `qr/weimarpass-qr.png` (quadratisch) und `qr/weimarpass-qr-plakat.png` (A4-Aushang).
