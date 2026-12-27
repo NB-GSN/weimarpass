@@ -1,5 +1,5 @@
 // Offline im Bus: erst das Netz (höchstens 3 Sekunden), sonst die gespeicherte Fassung
-const C="weimarpass-32a375c3",F=["./","fonts/jost.woff2","fonts/serif.woff2","fonts/serif-italic.woff2",...["ge","de","ku","en","zeit","orte","vier"].map(x=>`bilder/${x}.jpg`),"bilder/karte-hell.webp","bilder/karte-dunkel.webp"];
+const C="weimarpass-b07a5f1e",F=["./","fonts/jost.woff2","fonts/serif.woff2","fonts/serif-italic.woff2",...["ge","de","ku","en","zeit","orte","vier"].map(x=>`bilder/${x}.jpg`),"bilder/karte-hell.webp","bilder/karte-dunkel.webp"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("weimarpass-")&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{
