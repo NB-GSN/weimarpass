@@ -7,7 +7,7 @@ Lernapp für die Studienfahrt nach Weimar und zur Gedenkstätte Buchenwald (11./
 ## Inhalt
 - **Vier Dossiers** (Geschichte, Deutsch, Kunst, English) mit Kontext, Quellen und Aufgaben. Jedes endet mit einem Fundwort. Alle vier Fundwörter zusammen öffnen das Kapitel zum Theaterplatz.
 - **Zwei Spiele:** Fundstücke datieren und Orte nach Entfernung und Himmelsrichtung auf der Karte finden.
-- **In Weimar:** Fragen für vor Ort mit Platz für Notizen, Termine der Geschichtsgruppe mit Google-Maps-Links.
+- **In Weimar:** Fragen für vor Ort mit Platz für Notizen, Plan für jeden Kurs mit Google-Maps-Links.
 - **Mit Codewort:** ein ruhiges Kapitel für den Weg nach Buchenwald und eins für die Rückfahrt. Beide sind verschlüsselt (AES-GCM) und ohne Codewort auch im Quelltext nicht lesbar.
 
 ## Technik
