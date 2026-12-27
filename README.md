@@ -15,5 +15,7 @@ Lernapp für die Studienfahrt nach Weimar und zur Gedenkstätte Buchenwald (11./
 
 Schriften: Jost und Source Serif 4, beide unter der SIL Open Font License (Lizenztexte in `fonts/`).
 
+Die Karte im Spiel „Lies die Karte“ (`bilder/karte-hell.webp`, `bilder/karte-dunkel.webp`) ist aus Daten von OpenStreetMap gezeichnet, © OpenStreetMap-Mitwirkende, Open Database License (ODbL), https://www.openstreetmap.org/copyright.
+
 ## QR-Code
 `qr/weimarpass-qr.png` (quadratisch) und `qr/weimarpass-qr-plakat.png` (A4-Aushang).
